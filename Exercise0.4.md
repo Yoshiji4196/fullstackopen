@@ -1,29 +1,74 @@
-'''mermaid
-  sequenceDiagram
-    participant browser
-    participant server
+```mermaid
+---
+title: Django Watson Class Diagram
+---
+classDiagram
+class SearchAdapter {
+  fields
+  exclude
+  store
+  __init__(model)
+  prepare_content(content)
+  get_title(obj)
+  get_description(obj)
+  get_content(obj)
+  get_url(obj)
+  get_meta(obj)
+  serialize_meta(obj)
+  deserialize_meta(obj)
+  get_live_queryset()
+}
 
-    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/notes
-    activate server
-    server-->>browser: HTML document
-    deactivate server
+class SearchContextManager {
+  _stack
+  __init__()
+  is_active()
+  start()
+  add_to_context(engine, obj)
+  invalidate()
+  is_invalid()
+  end()
+  update_index()
+  skip_index_update()
+}
 
-    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/main.css
-    activate server
-    server-->>browser: the css file
-    deactivate server
+class SearchContext {
+  __init__(context_manager)
+  __enter__()
+  __exit__(exc_type, exc_value, traceback)
+  __call__(func)
+}
 
-    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/main.js
-    activate server
-    server-->>browser: the JavaScript file
-    deactivate server
+class SkipSearchContext {
+  __exit__(exc_type, exc_value, traceback)
+}
 
-    Note right of browser: The browser starts executing the JavaScript code that fetches the JSON from the server
+class SearchEngine {
+  list _created_engines$
+  dict _registered_models
+  str _engine_slug
+  SearchContextManager _search_context_manager
+  get_created_engines()$ list
+  __init__(engine_slug, search_context_manager)
+  is_registered(model) bool
+  register(model, adapter_cls, **field_overrides)
+  unregister(model)
+  get_registered_models() list
+  get_adapter(model) SearchAdapter
+  cleanup_model_index(model)
+  update_obj_index(obj)
+  _post_save_receiver(instance, **kwargs)
+  _pre_delete_receiver(instance, **kwargs)
+  _create_model_filter(models, backend) list
+  _get_included_models(models) iter
+  search(search_text, models, exclude, ranking, backend_name) Queryset
+  filter(queryset, search_text, ranking, backend_name) Queryset
+}
 
-    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/data.json
-    activate server
-    server-->>browser: [{ "content": "HTML is easy", "date": "2023-1-1" }, ... ]
-    deactivate server
-
-    Note right of browser: The browser executes the callback function that renders the notes
-  '''
+Exception <|-- SearchAdapterError
+Exception <|-- SearchEngineError
+Exception <|-- SearchContextError
+SearchEngineError <|-- RegistrationError
+SearchContextManager *-- SearchContext
+SearchContext <|-- SkipSearchContext
+```
