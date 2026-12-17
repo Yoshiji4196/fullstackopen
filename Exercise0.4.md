@@ -7,7 +7,7 @@ sequenceDiagram
 
     browser->>server: POST https://studies.cs.helsinki.fi/exampleapp/new_note
     activate server
-    Note right of browser: Server saves new note to data.json
+    server->>server: Server saves new note to data.json
     server-->>browser: Server Returns 302 Status
     deactivate server
 
@@ -30,7 +30,7 @@ sequenceDiagram
 
     browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/data.json
     activate server
-    server-->>browser: the JavaScript file
+    server-->>browser: the JSON Data file
     deactivate server
 
     Note right of browser: The browser executes the callback function that renders the notes

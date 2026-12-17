@@ -3,13 +3,28 @@ sequenceDiagram
     participant browser
     participant server
 
-    Note right of browser: Client types new note and hits "Save"
-    Note right of browser: Browser uses notes.push() to update html on the page
-
-    browser->>server: POST https://studies.cs.helsinki.fi/exampleapp/new_note
+    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/spa
     activate server
-    Note right of browser: Server saves new note to data.json
-    server-->>browser: Server Returns 201 Status
+    server-->>browser: HTML document
     deactivate server
-    
+
+    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/main.css
+    activate server
+    server-->>browser: the css file
+    deactivate server
+
+    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/spa.js
+    activate server
+    server-->>browser: the JavaScript file
+    deactivate server
+
+    Note right of browser: The browser executes JS code that fetches JSON from the server
+
+    browser->>server: GET https://studies.cs.helsinki.fi/exampleapp/data.json
+    activate server
+    server-->>browser: the JSON Data file
+    deactivate server
+
+    Note right of browser: The browser executes the callback function that renders the notes
+
 ```
